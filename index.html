@@ -180,12 +180,11 @@ a { color: var(--b2); }
 }
 .task h3 { font-size: 1.16rem; font-weight: 600; margin-bottom: 6px; }
 .task p { max-width: 66ch; color: #27414d; }
-.freq { display: inline-block; margin-top: 12px; padding: .18rem .75rem; border-radius: 999px; font-size: .82rem; font-weight: 600; color: var(--muted); background: linear-gradient(180deg, #e9f0f3, #f8fbfc); box-shadow: inset 0 2px 4px rgba(16,37,48,.11), 0 1px 0 #fff; }
-.proof-of { margin-top: 14px; padding: 12px 15px; border-radius: 15px; background: rgba(255,255,255,.75); box-shadow: inset 0 2px 5px rgba(10,104,64,.14); font-size: .93rem; }
-.proof-of strong { display: flex; align-items: center; gap: .45em; color: #0a6840; }
-.task.is-open .proof-of { box-shadow: inset 0 2px 5px rgba(16,37,48,.14); }
-.proof-of .remarks { display: block; margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; }
-.proof-of a { display: inline-flex; align-items: center; gap: .3em; margin-top: 5px; font-weight: 600; }
+.note { margin-top: 14px; padding: 12px 15px; border-radius: 15px; background: rgba(255,255,255,.75); box-shadow: inset 0 2px 5px rgba(10,104,64,.14); font-size: .93rem; }
+.note strong { display: flex; align-items: center; gap: .45em; color: #0a6840; }
+.task.is-open .note { box-shadow: inset 0 2px 5px rgba(16,37,48,.14); }
+.note .remarks { display: block; white-space: pre-line; overflow-wrap: anywhere; }
+.note strong + .remarks { margin-top: 4px; }
 
 /* the round latch button: raised while pending, locked down once completed */
 .act { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
@@ -231,7 +230,23 @@ main.wrap { padding-bottom: 80px; }
 .field input, .field textarea { width: 100%; min-width: 0; padding: .75rem .9rem; border: 1.5px solid #cbdae1; border-radius: 15px; background: linear-gradient(180deg, #eef4f6, #fff 55%); box-shadow: inset 0 3px 6px rgba(16,37,48,.1); font-weight: 400; font-size: 1rem; }
 .field textarea { min-height: 92px; resize: vertical; }
 .field input:focus, .field textarea:focus { outline: 3px solid var(--a3); outline-offset: 0; border-color: var(--b1); }
-.echo { color: var(--muted); font-weight: 500; font-size: .86rem; }
+
+/* completion date: typed as DD-MM-YYYY, or picked from the calendar */
+.date-row { display: flex; align-items: center; gap: 10px; padding-bottom: 5px; }
+.field .date-row input { flex: 1; font-variant-numeric: tabular-nums; }
+.date-row .key { flex: none; width: 50px; padding: 0; font-size: 1.1rem; }
+.calendar { display: grid; gap: 12px; padding: 12px 12px 14px; border-radius: 20px; background: linear-gradient(180deg, #e8f0f3, #f9fbfc); box-shadow: inset 0 3px 8px rgba(16,37,48,.13); }
+.cal-head { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.cal-head .key { width: 42px; padding: 0; }
+.cal-head select { width: 100%; min-height: 40px; padding: 0 .5rem; border: 0; border-radius: 13px; font: 600 .95rem var(--body); color: var(--ink); background: #fff; box-shadow: 0 4px 0 #c2d1da; cursor: pointer; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 6px; text-align: center; }
+.cal-grid > span { font-size: .78rem; font-weight: 600; color: var(--muted); }
+.day { position: relative; min-height: 40px; border: 0; border-radius: 12px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; background: linear-gradient(180deg, #fff, #eef3f6); box-shadow: 0 4px 0 #c6d5dd; transition: transform .34s var(--spring), box-shadow .34s var(--spring); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.day::before { content: ''; position: absolute; inset: -4px -3px; }
+.day.down, .day:active { transform: translateY(3px); box-shadow: 0 1px 0 #c6d5dd; transition-duration: .06s; }
+.day.today { color: var(--b2); box-shadow: inset 0 0 0 2px var(--b1), 0 4px 0 #c6d5dd; }
+.day.chosen { color: #fff; transform: translateY(3px); text-shadow: 0 1px 1px rgba(0,0,0,.25); background: linear-gradient(180deg, var(--b1), var(--b2)); box-shadow: inset 0 3px 6px rgba(0,0,0,.25), 0 1px 0 var(--edge); }
+.day:disabled { cursor: default; opacity: .38; transform: none; box-shadow: none; background: none; }
 .form-error { color: #a2123a; font-weight: 600; min-height: 0; }
 .form-error:empty { display: none; }
 .actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; padding-top: 4px; padding-bottom: 6px; }
@@ -333,7 +348,15 @@ main.wrap { padding-bottom: 80px; }
   .fx-orbit { width: 160px; height: 160px; }
   .face svg { width: 78px; height: 78px; }
 }
-@media (max-width: 360px) { .deck .key { font-size: .68rem; } .orb { display: none; } }
+@media (max-width: 360px) {
+  .deck .key { font-size: .68rem; }
+  .orb { display: none; }
+  .modal { padding: 20px 14px; }
+  .calendar { padding: 10px 8px 12px; }
+  .cal-grid { gap: 8px 3px; }
+  .cal-head { gap: 6px; }
+  .cal-head .key { width: 40px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; }
   [data-tilt] { transform: none !important; }
@@ -347,11 +370,12 @@ main.wrap { padding-bottom: 80px; }
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <symbol id="i-calendar-days" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
   <symbol id="i-circle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
   <symbol id="i-circle-check-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335" /><path d="m9 11 3 3L22 4" /></symbol>
   <symbol id="i-droplet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></symbol>
   <symbol id="i-droplets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol>
-  <symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
   <symbol id="i-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
   <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" /><path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13" /></symbol>
@@ -383,7 +407,7 @@ main.wrap { padding-bottom: 80px; }
 /* Your web app address (ends in /exec). */
 const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbw-XcXHxs7bH3Mx_dUIODdjN_Ec8JjJkaaA-E5qFVS-0xW5AlxvciB5YEYCGK7NObQDMg/exec' };
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const LISTS = [
   { code: 'FC', icon: 'trees', short: 'Forest', name: 'Forest Clearance' },
   { code: 'EC', icon: 'leaf', short: 'Environment', name: 'Environment Clearance' },
@@ -399,8 +423,9 @@ const S = { data: null, code: 'FC', filter: '', loading: false, loadError: '', l
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const fmtDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}-${MONTHS[m - 1]}-${y}`; };
-const safeLink = url => /^https?:\/\/[^\s<>"'`]+$/i.test(url || '') ? url : '';
+const fmtDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}-${MONTH_NAMES[m - 1].slice(0, 3)}-${y}`; };
+const numDate = iso => iso ? iso.split('-').reverse().join('-') : '';          // DD-MM-YYYY
+const pad = n => String(n).padStart(2, '0');
 const newId = () => (window.crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function remember(key, value) {
@@ -514,8 +539,7 @@ function heroHtml(meta, list, counts) {
 
 function taskHtml(t, list) {
   const done = Boolean(t.completedOn);
-  const link = safeLink(t.proofLink);
-  const note = done || t.remarks || link ? `<div class="proof-of">${done ? `<strong>${icon('circle-check-big')}Completed on ${fmtDate(t.completedOn)}${t.carried ? ' in an earlier period' : ''}</strong>` : ''}${t.remarks ? `<span class="remarks">${esc(t.remarks)}</span>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open proof ${icon('external-link')}</a>` : ''}</div>` : '';
+  const note = done || t.remarks ? `<div class="note">${done ? `<strong>${icon('circle-check-big')}Completed on ${numDate(t.completedOn)}</strong>` : ''}${t.remarks ? `<span class="remarks">${esc(t.remarks)}</span>` : ''}</div>` : '';
   const act = done
     ? `<div class="latch"><span class="well"><span class="cap">${icon('check')}</span></span><span>Completed</span></div>
        <div class="row-keys"><button class="key small" data-press data-act="undo" data-id="${esc(t.id)}" aria-label="Undo completion of ${esc(t.title)}"${list.valid ? '' : ' disabled'}>${icon('undo-2')}Undo</button>
@@ -523,7 +547,7 @@ function taskHtml(t, list) {
     : `<button class="latch" data-press data-act="complete" data-id="${esc(t.id)}" aria-label="Mark done: ${esc(t.title)}"${list.valid ? '' : ' disabled'}><span class="well"><span class="cap">${icon('check')}</span></span><span>Mark done</span></button>`;
   return `<article class="task slab ${done ? 'is-done' : 'is-open'}" data-tilt="1.6" data-task="${esc(t.id)}">
     <div class="clause"><span class="sr-only">Clause </span>${esc(t.clause)}</div>
-    <div><h3>${esc(t.title)}</h3><p>${esc(t.requirement)}</p>${t.frequency ? `<span class="freq">${esc(t.frequency)}</span>` : ''}${note}</div>
+    <div><h3>${esc(t.title)}</h3><p>${esc(t.requirement)}</p>${note}</div>
     <div class="act">${act}</div></article>`;
 }
 
@@ -588,11 +612,14 @@ function redraw(options) {
 }
 
 function countUp(root, from, to) {
-  if (calm()) { Object.keys(to).forEach(k => { const el = $(`[data-count="${k}"]`, root); if (el) el.textContent = to[k]; }); return; }
+  // Only the figures on screen now are animated; if the page is redrawn meanwhile, the new ones stay correct
+  const figures = Object.keys(to).map(k => [k, $(`[data-count="${k}"]`, root)]).filter(([, el]) => el);
+  const put = value => figures.forEach(([k, el]) => { el.textContent = value(k); });
+  if (calm()) return put(k => to[k]);
   const start = performance.now();
   const step = now => {
     const p = Math.min(1, (now - start) / 650), eased = 1 - Math.pow(1 - p, 3);
-    Object.keys(to).forEach(k => { const el = $(`[data-count="${k}"]`, root); if (el) el.textContent = Math.round(from[k] + (to[k] - from[k]) * eased); });
+    put(k => Math.round(from[k] + (to[k] - from[k]) * eased));
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -700,6 +727,89 @@ function particles(canvas, anchor, done) {
   return () => cancelAnimationFrame(frame);
 }
 
+/* ---------------------------------------------------------------- completion date: DD-MM-YYYY */
+/* What was typed, as yyyy-mm-dd, or '' when it is not a real date */
+function parseDate(text) {
+  const m = String(text).trim().match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+  if (!m) return '';
+  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const real = new Date(Date.UTC(year, month - 1, day));
+  if (year < 1990 || real.getUTCMonth() !== month - 1 || real.getUTCDate() !== day) return '';
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+/* Puts the dashes in while a date is typed or pasted */
+function tidyDate(text) {
+  const reversed = text.match(/^\s*(\d{4})\D(\d{1,2})\D(\d{1,2})\s*$/);
+  if (reversed) return `${pad(reversed[3])}-${pad(reversed[2])}-${reversed[1]}`;
+  const parts = [''];
+  for (const ch of text.trimStart()) {
+    let i = parts.length - 1;
+    if (/\d/.test(ch)) {
+      if (i < 2 && parts[i].length === 2) { parts.push(''); i++; }
+      if (parts[i].length < (i < 2 ? 2 : 4)) parts[i] += ch;
+    } else if (i < 2 && parts[i]) {
+      parts[i] = pad(parts[i]);
+      parts.push('');
+    }
+  }
+  return parts.join('-');
+}
+
+const dateFieldHtml = iso => `<div class="field"><label for="doneOn">Completion date</label>
+  <div class="date-row"><input id="doneOn" name="completedOn" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="DD-MM-YYYY" value="${numDate(iso)}">
+  <button type="button" class="key" data-press data-act="calToggle" aria-label="Open calendar" aria-expanded="false" aria-controls="calendar">${icon('calendar-days')}</button></div>
+  <div class="calendar" id="calendar" role="group" aria-label="Calendar" hidden></div></div>`;
+
+const calendarOpen = () => Boolean($('#calendar') && !$('#calendar').hidden);
+
+/* Shows the month of the given day; nothing after today can be chosen */
+function drawCalendar(day, focus) {
+  const box = $('#calendar'), today = S.data.today;
+  const shown = day > today ? today : day < '1990-01-01' ? '1990-01-01' : day;
+  const [year, month] = shown.split('-').map(Number);
+  const chosen = parseDate($('#doneOn').value);
+  const iso = d => `${year}-${pad(month)}-${pad(d)}`;
+  const blanks = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const thisYear = Number(today.slice(0, 4)), firstYear = Math.min(thisYear - 10, year);
+  const latest = iso(1).slice(0, 7) >= today.slice(0, 7), earliest = iso(1).slice(0, 7) <= '1990-01';
+  S.modal.day = shown;
+  const arrow = (by, name, label, off) => `<button type="button" class="key small" data-press data-act="calMonth" data-by="${by}" aria-label="${label}"${off ? ' disabled' : ''}>${icon(name)}</button>`;
+  box.innerHTML = `<div class="cal-head">${arrow(-1, 'chevron-left', 'Previous month', earliest)}
+    <select data-cal="month" aria-label="Month">${MONTH_NAMES.map((name, i) => `<option value="${i + 1}"${i + 1 === month ? ' selected' : ''}${year === thisYear && iso(1).slice(0, 5) + pad(i + 1) > today.slice(0, 7) ? ' disabled' : ''}>${name.slice(0, 3)}</option>`).join('')}</select>
+    <select data-cal="year" aria-label="Year">${Array.from({ length: thisYear - firstYear + 1 }, (_, i) => thisYear - i).map(y => `<option${y === year ? ' selected' : ''}>${y}</option>`).join('')}</select>
+    ${arrow(1, 'chevron-right', 'Next month', latest)}</div>
+    <div class="cal-grid">${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<span aria-hidden="true">${d}</span>`).join('')}${'<span></span>'.repeat(blanks)}${Array.from({ length }, (_, i) => {
+      const value = iso(i + 1);
+      return `<button type="button" class="day${value === today ? ' today' : ''}${value === chosen ? ' chosen' : ''}" data-press data-act="calDay" data-day="${value}" aria-label="${i + 1} ${MONTH_NAMES[month - 1]} ${year}" aria-pressed="${value === chosen}" tabindex="${value === shown ? 0 : -1}"${value > today ? ' disabled' : ''}>${i + 1}</button>`;
+    }).join('')}</div>`;
+  if (focus) $(focus, box)?.focus({ preventScroll: true });
+}
+
+function openCalendar() {
+  const box = $('#calendar');
+  box.hidden = false;
+  $('[data-act="calToggle"]').setAttribute('aria-expanded', 'true');
+  drawCalendar(parseDate($('#doneOn').value) || S.data.today, '.day[tabindex="0"]');
+  box.scrollIntoView({ block: 'nearest' });
+}
+
+function closeCalendar() {
+  if (!calendarOpen()) return;
+  $('#calendar').hidden = true;
+  $('#calendar').innerHTML = '';
+  $('[data-act="calToggle"]').setAttribute('aria-expanded', 'false');
+}
+
+/* The same day in another month, kept inside that month */
+function moveMonth(iso, by) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const length = new Date(Date.UTC(y, m - 1 + by + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + by, Math.min(d, length))).toISOString().slice(0, 10);
+}
+const moveDay = (iso, by) => new Date(Date.parse(iso) + by * 86400000).toISOString().slice(0, 10);
+
 /* ---------------------------------------------------------------- dialog and saving */
 function openModal(html, onSubmit) {
   const previous = document.activeElement;
@@ -712,6 +822,7 @@ function openModal(html, onSubmit) {
     event.preventDefault();
     if (S.modal.saving) return;                       // blocks double submission
     S.modal.saving = true;
+    closeCalendar();
     const buttons = form.querySelectorAll('button');
     const submit = $('button[type="submit"]', form), label = submit.innerHTML;
     $('.form-error', form).textContent = '';
@@ -729,7 +840,12 @@ function openModal(html, onSubmit) {
       $('.form-error', form).textContent = e.message;
     }
   });
-  ($('input, textarea', form) || $('button[type="button"]', form)).focus({ preventScroll: true });
+  // On a touch screen the keyboard stays away until a field is tapped
+  const date = $('#doneOn', form);
+  const first = date && matchMedia('(pointer: coarse)').matches ? $('button[type="submit"]', form)
+    : $('input, textarea', form) || $('button[type="button"]', form);
+  first.focus({ preventScroll: true });
+  if (first === date) date.select();
 }
 
 function closeModal(force) {
@@ -793,18 +909,16 @@ function entryForm(id, mode) {
   const date = completing ? today : t.completedOn;
   const target = seen(list, t), requestId = newId();
   openModal(`<h2 id="modalTitle">${completing ? 'Mark as done' : 'Edit details'}</h2><p class="about">${esc(t.clause)}: ${esc(t.title)}</p>
-    <label class="field">Completion date<input type="date" name="completedOn" required max="${today}" value="${date}"><span class="echo">${fmtDate(date)}</span></label>
+    ${dateFieldHtml(date)}
     <label class="field">Remarks (optional)<textarea name="remarks" maxlength="2000">${esc(t.remarks)}</textarea></label>
-    <label class="field">Proof link (optional)<input type="url" name="proofLink" maxlength="500" inputmode="url" placeholder="https://drive.google.com/…" value="${esc(t.proofLink)}"></label>
     <p class="form-error" role="alert"></p>
     <div class="actions"><button type="button" class="key" data-press data-act="closeModal">Cancel</button><button type="submit" class="key solid" data-press>${icon('check')}${completing ? 'Mark done' : 'Save changes'}</button></div>`,
   form => {
-    const completedOn = form.elements.completedOn.value;
-    const remarks = form.elements.remarks.value.trim(), proofLink = form.elements.proofLink.value.trim();
-    if (!completedOn) throw new Error('Enter a valid completion date.');
+    const completedOn = parseDate(form.elements.completedOn.value);
+    const remarks = form.elements.remarks.value.trim();
+    if (!completedOn) throw new Error('Enter the completion date as DD-MM-YYYY.');
     if (completedOn > S.data.today) throw new Error('Completion date cannot be in the future.');
-    if (proofLink && !safeLink(proofLink)) throw new Error('Proof link must start with http:// or https:// and have no spaces.');
-    return save(completing ? 'complete' : 'update', list.code, { ...target, completedOn, remarks, proofLink, requestId }, completing ? 'done' : '');
+    return save(completing ? 'complete' : 'update', list.code, { ...target, completedOn, remarks, requestId }, completing ? 'done' : '');
   });
 }
 
@@ -813,7 +927,7 @@ function undoForm(id) {
   if (!t || !list.valid) return;
   const target = seen(list, t), requestId = newId();
   openModal(`<h2 id="modalTitle">Undo this completion?</h2><p class="about">${esc(t.clause)}: ${esc(t.title)}</p>
-    <p>It was completed on ${fmtDate(t.completedOn)}${t.carried ? ' in an earlier period' : ''}. The task will become pending again. Remarks and proof link are kept.</p>
+    <p>It was completed on ${numDate(t.completedOn)}. The task will become pending again. Remarks are kept.</p>
     <p class="form-error" role="alert"></p>
     <div class="actions"><button type="button" class="key" data-press data-act="closeModal">Keep it done</button><button type="submit" class="key warm" data-press>${icon('undo-2')}Undo completion</button></div>`,
   () => save('undo', list.code, { ...target, requestId }, 'undo'));
@@ -899,7 +1013,19 @@ const ACTIONS = {
   edit: el => entryForm(el.dataset.id, 'edit'),
   undo: el => undoForm(el.dataset.id),
   filter: el => setFilter(S.filter === el.dataset.value ? '' : el.dataset.value),
-  showAll: () => setFilter('')
+  showAll: () => setFilter(''),
+  calToggle: el => { if (calendarOpen()) { closeCalendar(); el.focus(); } else openCalendar(); },
+  calMonth: el => {
+    const by = Number(el.dataset.by);
+    drawCalendar(moveMonth(S.modal.day, by), `[data-by="${by}"]:not(:disabled)`);
+    if (!$('#calendar').contains(document.activeElement)) $('.day[tabindex="0"]').focus({ preventScroll: true });
+  },
+  calDay: el => {
+    $('#doneOn').value = numDate(el.dataset.day);
+    $('.form-error').textContent = '';
+    closeCalendar();
+    $('[data-act="calToggle"]').focus({ preventScroll: true });
+  }
 };
 
 function setFilter(value) {
@@ -920,7 +1046,24 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('input', event => {
-  if (event.target.type === 'date') { const echo = event.target.nextElementSibling; if (echo) echo.textContent = fmtDate(event.target.value); }
+  const field = event.target;
+  if (field.id !== 'doneOn') return;
+  $('.form-error').textContent = '';
+  if (field.selectionStart === field.value.length) field.value = tidyDate(field.value);   // editing in the middle is left alone
+  const typed = parseDate(field.value);
+  if (typed && calendarOpen()) drawCalendar(typed);
+});
+document.addEventListener('focusout', event => {
+  if (event.target.id !== 'doneOn') return;
+  const typed = parseDate(event.target.value);
+  if (typed) event.target.value = numDate(typed);                                        // 5-3-2026 becomes 05-03-2026
+});
+document.addEventListener('change', event => {
+  const part = event.target.dataset?.cal;
+  if (!part) return;
+  const [year, month] = S.modal.day.split('-').map(Number);
+  const wanted = part === 'month' ? (Number(event.target.value) - month) : (Number(event.target.value) - year) * 12;
+  drawCalendar(moveMonth(S.modal.day, wanted), `[data-cal="${part}"]`);
 });
 
 document.addEventListener('keydown', event => {
@@ -929,10 +1072,21 @@ document.addEventListener('keydown', event => {
     else if (event.key === 'Tab') event.preventDefault();
     return;
   }
+  if (event.key === 'Escape' && calendarOpen() && !S.modal.saving) {
+    closeCalendar();
+    return $('[data-act="calToggle"]').focus();
+  }
   if (event.key === 'Escape') return closeModal();
+  const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  if (event.target.matches?.('.day') && (steps[event.key] || event.key === 'PageUp' || event.key === 'PageDown')) {
+    event.preventDefault();
+    const from = event.target.dataset.day;
+    const to = steps[event.key] ? moveDay(from, steps[event.key]) : moveMonth(from, event.key === 'PageUp' ? -1 : 1);
+    return drawCalendar(to, '.day[tabindex="0"]');
+  }
   if (event.key === 'Tab' && S.modal) {                       // keep focus inside the dialog
     const box = $('.modal');
-    const items = [...box.querySelectorAll('button, input, textarea, a[href]')].filter(x => !x.disabled);
+    const items = [...box.querySelectorAll('button, input, select, textarea')].filter(x => !x.disabled && x.tabIndex >= 0);
     if (!items.length) return event.preventDefault();
     const first = items[0], last = items[items.length - 1];
     if (!box.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
